@@ -1,0 +1,53 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, ConfigDict, model_validator
+from .physics import FIELDS
+from .service import Predictor
+import logging,time,uuid,torch
+log=logging.getLogger('uvicorn.error')
+class Inputs(BaseModel):
+    model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
+    m_h:float=Field(gt=0,le=10000,description='kg/s'); m_c:float=Field(gt=0,le=10000)
+    cp_h:float=Field(gt=0,le=100000); cp_c:float=Field(gt=0,le=100000)
+    Th_in:float=Field(gt=0,le=2000); Tc_in:float=Field(gt=0,le=2000)
+    U:float=Field(gt=0,le=100000); A:float=Field(gt=0,le=100000)
+    mode:Literal['auto','analytical']='auto'
+    @model_validator(mode='after')
+    def check(self):
+        if self.Th_in<=self.Tc_in: raise ValueError('Th_in must exceed Tc_in')
+        if min(self.m_h,self.m_c,self.cp_h,self.cp_c,self.U,self.A)<1e-6: raise ValueError('Positive transport inputs must be >= 1e-6')
+        if self.Tc_in<1: raise ValueError('Temperatures must be >= 1 K')
+        return self
+class Prediction(BaseModel):
+    effectiveness:float; Th_out_K:float; Tc_out_K:float; Q_kW:float; NTU:float; Cr:float
+    energy_error_pct:float; entropy_generation_W_K:float; physical_valid:bool
+    method:Literal['ml','analytical']; fallback_reason:str|None; outside_training_box:bool
+    reference_effectiveness:float; absolute_effectiveness_error:float; model_version:str
+@asynccontextmanager
+async def lifespan(app):
+    torch.set_num_threads(1)
+    app.state.predictor=Predictor(); yield
+app=FastAPI(title='Thermal AI 01',version='1.0.0',lifespan=lifespan)
+@app.middleware('http')
+async def trace(request,call_next):
+    rid=uuid.uuid4().hex; t=time.perf_counter(); response=await call_next(request)
+    response.headers['X-Request-ID']=rid
+    response.headers['X-Process-Time-ms']=f'{(time.perf_counter()-t)*1000:.3f}'
+    log.info('request=%s method=%s path=%s status=%s elapsed_ms=%s',rid,request.method,request.url.path,response.status_code,response.headers['X-Process-Time-ms'])
+    return response
+@app.get('/',include_in_schema=False)
+def dashboard(): return FileResponse(Path(__file__).with_name('dashboard.html'))
+@app.get('/health')
+def health(): return {'status':'ok'}
+@app.get('/ready')
+def ready(request:Request):
+    if not hasattr(request.app.state,'predictor'): raise HTTPException(503,'Model not loaded')
+    return {'status':'ready','model_version':'1.0.0'}
+@app.get('/v1/model')
+def metadata(request:Request): return request.app.state.predictor.manifest
+@app.post('/v1/predict',response_model=Prediction)
+def predict(payload:Inputs,request:Request):
+    return request.app.state.predictor.predict([getattr(payload,k) for k in FIELDS],payload.mode)

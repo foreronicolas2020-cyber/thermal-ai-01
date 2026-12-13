@@ -1,0 +1,52 @@
+{
+  "winner": "Constrained MLP",
+  "features": [
+    "m_h",
+    "m_c",
+    "cp_h",
+    "cp_c",
+    "Th_in",
+    "Tc_in",
+    "U",
+    "A"
+  ],
+  "seed": 42,
+  "test": {
+    "RMSE_eff": 0.001914812858037455,
+    "MAE_eff": 0.0008861733733061482,
+    "R2_eff": 0.9999370890166855,
+    "RMSE_hot_K": 0.1969419896188254,
+    "RMSE_cold_K": 0.1883383582610457,
+    "Mean_RMSE_K": 0.19264017393993554,
+    "RMSE_Q_kW": 7.527347022422452,
+    "Invalid_raw_pct": 0.0,
+    "Invalid_final_pct": 0.0,
+    "Max_energy_error_pct": 1.08303019624699e-12
+  },
+  "stress": {
+    "RMSE_eff": 0.019572622440208735,
+    "MAE_eff": 0.003294229855579559,
+    "R2_eff": -1.5784893525863337,
+    "RMSE_hot_K": 1.9882412131649618,
+    "RMSE_cold_K": 2.235981595394557,
+    "Mean_RMSE_K": 2.1121114042797595,
+    "RMSE_Q_kW": 12.000282951486371,
+    "Invalid_raw_pct": 0.0,
+    "Invalid_final_pct": 0.0,
+    "Max_energy_error_pct": 1.5222429701406244e-12
+  },
+  "acceptance": {
+    "R2 >= 0.98": true,
+    "Both outlet RMSE <= 2 K": true,
+    "Zero invalid final": true,
+    "Energy error <= 0.1%": true,
+    "CPU median <= 100 ms": true
+  },
+  "median_inference_ms": 0.16811299998664708,
+  "versions": {
+    "sklearn": "1.8.0",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.3.5"
+  },
+  "synthetic_only": true
+}

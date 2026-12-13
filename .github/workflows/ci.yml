@@ -1,0 +1,22 @@
+name: Thermal AI CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: docker build -t thermal-ai:test .
+      - name: Container smoke test
+        run: |
+          docker run -d --name thermal -p 127.0.0.1:8000:8000 thermal-ai:test
+          trap 'docker logs thermal; docker rm -f thermal' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://localhost:8000/ready
+          curl --fail -H 'Content-Type: application/json' -d '{"m_h":2,"m_c":3,"cp_h":4000,"cp_c":4000,"Th_in":400,"Tc_in":300,"U":500,"A":20}' http://localhost:8000/v1/predict

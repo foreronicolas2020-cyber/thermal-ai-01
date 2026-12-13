@@ -1,0 +1,17 @@
+{
+  "effectiveness": 0.6075706481933594,
+  "Th_out_K": 339.24293518066406,
+  "Tc_out_K": 340.5047098795573,
+  "Q_kW": 486.0565185546875,
+  "NTU": 1.25,
+  "Cr": 0.6666666666666666,
+  "energy_error_pct": 4.790196916733115e-14,
+  "entropy_generation_W_K": 201.7732095784454,
+  "physical_valid": true,
+  "method": "ml",
+  "fallback_reason": null,
+  "outside_training_box": false,
+  "reference_effectiveness": 0.6079492813992594,
+  "absolute_effectiveness_error": 0.00037863320590003635,
+  "model_version": "1.0.0"
+}
