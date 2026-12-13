@@ -1,0 +1,2 @@
+# Contributing
+Fork the repository, clone your fork, create a feature branch and install the development requirements. Run python -m pytest -q and the browser tests documented in README before opening a pull request. Describe assumptions, units, limitations and test evidence. Never replace the frozen model or its checksums simply to make tests pass. Model changes require a separate reproducible training study and versioned evaluation. Do not submit plant data or credentials without permission.
