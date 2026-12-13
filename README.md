@@ -77,4 +77,50 @@ The project workflow runs pytest, builds Docker, and smoke-tests the container o
 - `tests/`: automated tests
 - `.github/workflows/`: CI workflow
 
-No license has been selected; choose one before inviting reuse. The application is a portfolio prototype, not a certified industrial tool.
+Licensing: see LICENSE if present; no license is granted by this README alone. The application is a portfolio prototype, not a certified industrial tool.
+
+
+## Engineering Toolkit v1.1.0
+
+### Start from scratch (Linux)
+Install Git and Python 3.12, then:
+```bash
+git clone https://github.com/foreronicolas2020-cyber/thermal-ai-01.git
+cd thermal-ai-01
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+### Windows (PowerShell)
+Install Git and Docker Desktop (Linux containers), start Docker Desktop, then:
+```powershell
+git clone https://github.com/foreronicolas2020-cyber/thermal-ai-01.git
+cd thermal-ai-01
+docker build -t thermal-ai:1.1.0 .
+docker run --rm -p 127.0.0.1:8000:8000 thermal-ai:1.1.0
+```
+Docker avoids the platform-specific Python wheel issue. Alternatively use WSL2 and the Linux instructions.
+
+Open http://127.0.0.1:8000/toolkit for the new interface. The original dashboard remains at /. Swagger is at /docs.
+
+### Public static demo
+The standalone analytical browser demo is available as source at app/toolkit.html. GitHub Pages hosting requires enabling Pages with GitHub Actions as the source in repository settings. The static demo does NOT load the PyTorch model; local FastAPI provides the original ML model. Never treat an analytical-only result as ML inference.
+
+### Reproducible example
+Load the industrial example in the toolkit or import examples/industrial_case.csv. Inputs are SI internally; the interactive form converts °C and kg/h. CSV accepts the exact eight-column SI header, 1–500 rows. Reports contain input assumptions and both predictions when available. Print to PDF using the browser. Inverse area uses the exact counter-current epsilon–NTU relationship and rejects unreachable finite-area targets. Profiles and sensitivity are analytical. Economic results are gross savings in the currency of the supplied tariff, not profit or ROI.
+
+New endpoints: POST /v1/engineering (original input plus target_K, hours, utilization, tariff, sensitivity_field) and POST /v1/batch (rows of SI input objects).
+
+### Browser tests
+Install the browser test dependencies and Chromium:
+```bash
+pip install -r requirements-dev.txt playwright
+python -m playwright install chromium
+python -m pytest -q
+```
+The browser tests require the local FastAPI server to be running only when explicitly indicated by the test fixture. See CI status for verified results.
+
+Original model weights and scientific reports are unchanged. No new training or real-plant validation is claimed.
