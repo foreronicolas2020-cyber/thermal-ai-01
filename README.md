@@ -1,2 +1,66 @@
-# thermal-ai-01
-Physics-guided AI for industrial heat exchangers with PyTorch, FastAPI, Docker, thermodynamic validation and MLOps.
+# Thermal AI 01 — Physics-Guided Heat Exchanger Inference
+
+A Chemical Engineering / AI Engineering portfolio project by Nicolás Forero. A trained PyTorch surrogate predicts counter-current exchanger effectiveness from log(1+NTU) and Cr. The energy balance reconstructs heat duty and outlet temperatures. A closed-form epsilon–NTU baseline handles out-of-training-box inputs and provides a reference for every prediction.
+
+> Publication in progress: the complete application and model artifacts are not yet present in this repository.
+
+## Quick start (Linux x86-64, Python 3.12)
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest -q
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+On Windows use `.venv\Scripts\activate` and install the matching CPU PyTorch wheel if needed. Open http://localhost:8000 for the dashboard or http://localhost:8000/docs for OpenAPI. The pinned CPU wheel target is Linux x86-64; other platforms may need dependency adjustments.
+
+## Docker
+
+```bash
+docker build -t thermal-ai:1.0.0 .
+docker run --rm -p 127.0.0.1:8000:8000 thermal-ai:1.0.0
+```
+
+## API example
+
+```bash
+curl -X POST http://localhost:8000/v1/predict -H 'Content-Type: application/json' -d '{"m_h":2,"m_c":3,"cp_h":4000,"cp_c":4000,"Th_in":400,"Tc_in":300,"U":500,"A":20}'
+```
+
+Input units: kg/s, J/(kg K), K, W/(m² K), m². Heat duty is returned in kW. Optional `mode: analytical` requests the exact baseline. `/health` checks liveness, `/ready` checks loaded model, `/v1/model` reports provenance and phase-1 metrics. Invalid payloads return HTTP 422. Logs and response headers expose request IDs and processing time; no raw input payloads are logged by application middleware.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Browser dashboard] --> B[FastAPI + Pydantic]
+  B --> C[Domain check]
+  C -->|Inside box| D[PyTorch MLP]
+  C -->|Outside box or analytical mode| E[Exact epsilon NTU]
+  D --> F[Energy reconstruction and physical checks]
+  E --> F
+  F --> B
+```
+
+The original weights are preserved from phase 1. The fitted scaler has been converted from joblib to plain JSON; inference does not deserialize a pickle scaler. Model weights are loaded with weights_only=True and checked against SHA-256 digests (integrity checks, not signatures). Model training remains in the original notebook; regeneration requires rerunning it and explicitly refreshing the artifacts and checksums.
+
+## Validation and limitations
+
+Phase-1 held-out synthetic test: effectiveness R² 0.999937; hot/cold outlet RMSE 0.197/0.188 K. These are inherited metrics, not measured plant performance. See `reports/` and `models/manifest.json` in the complete project. Phase-2 tests independently exercise API inputs, numerical limit Cr=1, fallback, counter-current temperature crossing, and 500 new seeded simulated cases. Energy and entropy checks are necessary, not sufficient to establish real-world accuracy. The domain guard checks a rectangular training envelope, not statistical uncertainty. The analytical baseline is cheap and exact under the assumptions; this surrogate is a learning demonstration, not a speed or accuracy improvement over the formula. No phase changes, pressure drop, variable properties, fouling or sensor calibration. Do not use for safety-critical control or design certification.
+
+## CI/CD
+
+The project workflow runs pytest, builds Docker, and smoke-tests the container on push/PR. There is no automatic production deployment or registry publication; configure a deployment target, credentials, authentication, TLS, limits and monitoring before external exposure. Docker and hosted CI need execution in their respective environments.
+
+## Repository layout (complete project)
+
+- `app/`: physics, inference, API, dashboard
+- `models/`: versioned model and scaler with checksums
+- `notebooks/`: original phase-1 research notebook
+- `reports/`: inherited evaluation tables and local test evidence
+- `tests/`: automated tests
+- `.github/workflows/`: CI workflow
+
+No license has been selected; choose one before inviting reuse. The application is a portfolio prototype, not a certified industrial tool.
