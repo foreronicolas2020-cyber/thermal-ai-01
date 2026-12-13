@@ -1,0 +1,2 @@
+# Industrial heat recovery example
+Hypothetical counter-current single-phase exchanger: hot stream 3 kg/s at 140 °C, Cp 2500 J/(kg K); cold water 4 kg/s at 25 °C, Cp 4180 J/(kg K); U=650 W/(m² K), A=35 m². Target water outlet 65 °C. The CSV uses SI units and includes low-area and out-of-training-domain scenarios. Import it in the toolkit. Compare auto and analytical results; solve the inverse area problem, then evaluate illustrative gross savings with 8000 h/year, 0.8 utilization and 150 COP/kWh thermal. No real plant measurements are claimed.
