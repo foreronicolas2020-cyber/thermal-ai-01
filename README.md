@@ -4,7 +4,7 @@ A Chemical Engineering / AI Engineering portfolio project by Nicolás Forero. A 
 
 [![Thermal AI CI](https://github.com/foreronicolas2020-cyber/thermal-ai-01/actions/workflows/ci.yml/badge.svg)](https://github.com/foreronicolas2020-cyber/thermal-ai-01/actions/workflows/ci.yml)
 
-> All 23 production files are published, including the original PyTorch weights and research notebook. Hosted CI status is shown above.
+> All original production files are published, including the original PyTorch weights and research notebook. Hosted CI status is shown above.
 
 ## Reproducibility and integrity
 
@@ -77,7 +77,7 @@ The project workflow runs pytest, builds Docker, and smoke-tests the container o
 - `tests/`: automated tests
 - `.github/workflows/`: CI workflow
 
-Licensing: see LICENSE if present; no license is granted by this README alone. The application is a portfolio prototype, not a certified industrial tool.
+Released under the MIT License (see LICENSE). The application is a portfolio prototype, not a certified industrial tool.
 
 
 ## Engineering Toolkit v1.1.0
@@ -121,6 +121,6 @@ pip install -r requirements-dev.txt playwright
 python -m playwright install chromium
 python -m pytest -q
 ```
-The browser tests require the local FastAPI server to be running only when explicitly indicated by the test fixture. See CI status for verified results.
+The browser tests exercise the standalone analytical interface using Chromium. See CI status for verified results.
 
 Original model weights and scientific reports are unchanged. No new training or real-plant validation is claimed.
