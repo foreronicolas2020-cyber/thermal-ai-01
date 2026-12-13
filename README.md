@@ -2,7 +2,21 @@
 
 A Chemical Engineering / AI Engineering portfolio project by Nicolás Forero. A trained PyTorch surrogate predicts counter-current exchanger effectiveness from log(1+NTU) and Cr. The energy balance reconstructs heat duty and outlet temperatures. A closed-form epsilon–NTU baseline handles out-of-training-box inputs and provides a reference for every prediction.
 
-> Publication in progress: the complete application and model artifacts are not yet present in this repository.
+[![Thermal AI CI](https://github.com/foreronicolas2020-cyber/thermal-ai-01/actions/workflows/ci.yml/badge.svg)](https://github.com/foreronicolas2020-cyber/thermal-ai-01/actions/workflows/ci.yml)
+
+> All 23 production files are published, including the original PyTorch weights and research notebook. Hosted CI status is shown above.
+
+## Reproducibility and integrity
+
+The original model, scaler and manifest match the SHA-256 digests in `models/checksums.json`. The original notebook and model Git blob identifiers also match the uploaded files. The initial hosted CI run failed because extra trailing newlines changed the JSON artifact hashes during publication. The exact original bytes have been restored without changing weights, preprocessing values, evaluation metrics or test thresholds. The original archive passed all 14 tests locally during the audit; hosted CI must independently confirm the corrected revision.
+
+To verify artifact integrity locally:
+
+```bash
+python -c "import hashlib,json,pathlib; p=pathlib.Path('models'); d=json.loads((p/'checksums.json').read_text()); assert all(hashlib.sha256((p/k).read_bytes()).hexdigest()==v for k,v in d.items()); print('Artifact checksums OK')"
+```
+
+Full synthetic dataset is distributed separately from this production repository. The notebook contains the simulation and training workflow.
 
 ## Quick start (Linux x86-64, Python 3.12)
 
@@ -52,7 +66,7 @@ Phase-1 held-out synthetic test: effectiveness R² 0.999937; hot/cold outlet RMS
 
 ## CI/CD
 
-The project workflow runs pytest, builds Docker, and smoke-tests the container on push/PR. There is no automatic production deployment or registry publication; configure a deployment target, credentials, authentication, TLS, limits and monitoring before external exposure. Docker and hosted CI need execution in their respective environments.
+The project workflow runs pytest, builds Docker, and smoke-tests the container on push/PR. There is no automatic production deployment or registry publication; configure a deployment target, credentials, authentication, TLS, limits and monitoring before external exposure. See the live CI badge and Actions history for hosted test and container results. A successful CI run does not constitute industrial validation.
 
 ## Repository layout (complete project)
 
