@@ -58,7 +58,7 @@ class EngineeringInputs(Inputs):
     target_K: float = Field(gt=0,le=2000)
     hours: float = Field(default=8000,ge=0,le=8760)
     utilization: float = Field(default=.8,ge=0,le=1)
-    tariff: float = Field(default=150,ge=0)
+    tariff: float = Field(default=150,ge=0,le=1e12)
     sensitivity_field: Literal['A','U','m_c']='A'
 
 @app.get('/toolkit',include_in_schema=False)
