@@ -41,3 +41,23 @@ def test_batch(page):
         page.locator("#batchRun").click()
     assert d.value.suggested_filename=="thermal-batch.csv"
     expect(page.locator("#batchStatus")).to_contain_text("3 rows exported")
+
+
+def test_stale_report_disabled(page):
+    expect(page.locator("#export")).to_be_enabled()
+    page.locator("#A").fill("0")
+    expect(page.locator("#export")).to_be_disabled()
+    page.locator("#run").click()
+    expect(page.locator("#error")).to_contain_text("Invalid")
+    expect(page.locator("#results")).to_be_empty()
+
+def test_demo_bounds(page):
+    page.locator("#A").fill("100001")
+    page.locator("#run").click()
+    expect(page.locator("#error")).to_contain_text("Invalid")
+    expect(page.locator("#export")).to_be_disabled()
+
+def test_blank_unit_conversion(page):
+    page.locator("#Th_in").fill("")
+    page.locator("#tu").select_option("K")
+    assert page.locator("#Th_in").input_value()==""
